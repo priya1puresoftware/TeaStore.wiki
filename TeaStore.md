@@ -103,7 +103,7 @@ pip3 install locust
 ```
 
 Go to the directory `example/locust` and start the GUI by executing the command `locust` in the shell. After that the GUI is available under http://<Instance_IP>:8089.
-There you need to configure the host url of the Teastore webui, the number of simulated users and their spawn rate.
+There you need to configure the host url of the Teastore webui `<Instance_IP>:8080/tools.descartes.teastore.webui`, the number of simulated users and their spawn rate.
 
 Further instructions and information on e.g. customization and scripting are available in the [documentation](https://docs.locust.io/en/stable/index.html).
 
