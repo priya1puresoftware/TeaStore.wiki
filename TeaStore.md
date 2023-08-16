@@ -262,3 +262,6 @@ locust -f locustfile.py --worker --master-host=localhost
 **Note:** - In the above command, we used the `--master-host=localhost` flag because we are running the master and worker nodes on the same Locust instance. If you want to run the Locust master and worker node on a different machine, then you need to specify the Locust master node IP in that case `--master-host=<IP of master locust master node>`.
 
 The service will open at port 8089. To view the locust web interface open `http://<Instance IP>:8089` in your local browser.
+
+## Single Node performance test
+
