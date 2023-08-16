@@ -1,6 +1,6 @@
-## Quick Setup 
+## 1. Quick Setup 
 
-OThe TeaStore is a micro-service reference and test application to be used in benchmarks and tests. The TeaStore emulates a basic web store for automatically generated, tea and tea supplies. As it is primarily a test application, it features UI elements for database generation and service resetting in addition to the store itself. Follow the below instructions to deploy the app:
+The TeaStore is a micro-service reference and test application to be used in benchmarks and tests. The TeaStore emulates a basic web store for automatically generated, tea and tea supplies. As it is primarily a test application, it features UI elements for database generation and service resetting in addition to the store itself. Follow the below instructions to deploy the app:
 
 1. **First clone this repository**
 
@@ -16,9 +16,70 @@ OThe TeaStore is a micro-service reference and test application to be used in be
    We provide two sample docker-compose files, located under the `examples/docker/` after cloning the repository:
    1. To deploy the TeaStore with Kieker monitoring enabled use:
    `docker-compose -f ./examples/docker/docker-compose_kieker.yaml up -d`
+
+   ```
+   ubuntu@ip-172-31-30-170:~/TeaStore$ docker-compose -f ./examples/docker/docker-compose_kieker.yaml up -d
+   Creating docker_db_1          ... done
+   Creating docker_webui_1       ... done
+   Creating docker_image_1       ... done
+   Creating docker_recommender_1 ... done
+   Creating docker_persistence_1 ... done
+   Creating docker_auth_1        ... done
+   Creating docker_registry_1    ... done
+
+   ```
    2. To deploy the TeaStore without Kieker use:
    `docker-compose -f ./examples/docker/docker-compose_default.yaml up -d`
 
-   Both variants by default expose the TeaStore WebUI on port `8080` allowing access to the WebUI under `localhost:8080/tools.descartes.teastore.webui/`.
+   ```
+   ubuntu@ip-172-31-30-170:~/TeaStore$ docker-compose -f ./examples/docker/docker-compose_default.yaml up -d
+   Creating network "docker_default" with the default driver
+   Creating docker_webui_1       ... done
+   Creating docker_image_1       ... done
+   Creating docker_auth_1        ... done
+   Creating docker_persistence_1 ... done
+   Creating docker_registry_1    ... done
+   Creating docker_recommender_1 ... done
+   Creating docker_db_1          ... done
+   ```
+
+   Both variants by default expose the TeaStore WebUI on port `8080` allowing access to the WebUI under `<Instance_IP>:8080/tools.descartes.teastore.webui/`.
+
+![MicrosoftTeams-image](https://github.com/priya1puresoftware/TeaStore/assets/92863151/15798a2e-d534-4f16-a306-011ef4d1c6cf)
+
+
+## 2. Features 
+The TeaStore is a distributed micro-service application featuring five distinct services plus a registry. Each service may be replicated without limit and deployed on separate devices as desired. Services communicate using REST and using the Netflix [Ribbon](https://github.com/Netflix/ribbon) client side load balancer. Each service also comes in a pre-instrumented variant that uses [Kieker](http://kieker-monitoring.net/) to provide detailed information about the TeaStore's actions and behavior.
+
+The five services are as follows:
+
+1. tools.descartes.teastore.webui: WebUI Service
+2. tools.descartes.teastore.auth: Authentication Service
+3. tools.descartes.teastore.recommender: Recommender Service
+4. tools.descartes.teastore.persistence: Persistence Provider Service
+5. tools.descartes.teastore.image: Image Provider Service
+
+### 2.1 WebUI
+
+This service provides the user interface, compiling and serving Java Server Pages (JSPs). All data, available categories, their products, product recommendations and images, are retrieved from the Image provider and Persistence service instances. The WebUI service performs preliminary validity checking on user inputs before passing the inputs to the Persistence service. The WebUI focuses purely on presentation and web front-end operations. However, the performance of the WebUI depends on the page that has to be rendered as each page contains at least one picture in different formats.
+
+### 2.2 Authentication
+
+This service is responsible for the verification of both the login and the session data of a user. The session data is validated using SHA-512 hashes. For login verification, the BCrypt algorithm is used. The session data includes information about the current shopping cart content, the user’s login status and old orders. Thus, the performance of the hashing for the session data depends on number of articles in the cart and number of old orders. Furthermore, as all session data is passed to the client, the Authentication itself manages to remain stateless and does not need additional information on startup.
+
+### 2.3 Recommender
+
+The Recommender service uses a rating algorithm to recommend products for the user to purchase. The recommendations are based on items other customers bought, on the products in a user’s current shopping cart, and on the product the user is viewing at the time. The initial Recommender instance usually uses the automatically generated data-set, as provided by the persistence service at initial startup, for training. Any additional Recommender instance queries existing Recommender service instances for their training data-set and uses only those purchases for training. This way, all Recommenders stay coherent, recommending identical products for the same input. In addition, using identical training input also ensures that different instances of the Recommender service exhibit the same performance characteristics, which is important for many benchmarking and modeling contexts. The Recommender service queries the Persistence service only once on startup.
+
+### 2.4 Persistence
+
+The Persistence service provides access and caching for the store’s relational database. Products, their categories, purchases, and registered store users are stored in a relational SQL database. The Persistence service uses caching to decrease response times and to reduce the load on the database itself for improved scalability. The cache is kept coherent across multiple Persistence service instances. We use the EclipseLink JPA implementation as a black-box cache. All data inside the database itself is generated at the first start of the initial persistence instance. By using a persistence service in separation from the actual database, we improve scalability by providing a replicable caching service. However, the performance of the database accesses depends on the content in the database that is changed or can be repopulated during the operation of the store. 
+
+
+### 2.5 Image Provider
+
+The Image provider serves images of different image sizes to the WebUI when being queried. It optimizes image sizes depending on the target size in the presentation view. The Image provider uses an internal cache and returns the image with the target size from the cache if available. If the image is not available for this size, the image provider uses the largest available image for the category or product, scales it to the target size, and enters it into the cache. It uses a least frequently used cache, reducing resource demand on frequently accessed data. Through the caching, the response time for an image depends on whether this image is in the cache or not. This service queries the Persistence service once on start-up to generate all product images with a fixed random seed.
+
+### 2.6 Registry: The registry is not part of the TeaStore application under test but is a necessary support service. It keeps track of all running service instances, their IP addresses or host names and port numbers under which the services are available. All service instances send keep-alive messages to the registry after registration. If a service unregisters or no keep-alive message is received within a fixed time frame, the service is removed from the list of available service instances. All services can query the list of service instances for a specified service type in order to distribute their outgoing requests between running target instances.
 
 
