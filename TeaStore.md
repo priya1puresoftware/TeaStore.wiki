@@ -246,3 +246,19 @@ class UserBehavior(HttpUser):
         else:
             logging.error(f"Could not log out - status: {logout_request.status_code}")
 ```
+
+To start load testing using Locust, we need to open multiple ssh windows where Locust instances can be opened. We need one Locust instance window as a master node and 5 Locust instance windows as workers to generate the load perfectly for this setup. Run the [locustfile.py](https://github.com/DescartesResearch/TeaStore/blob/master/examples/locust/locustfile.py) script for 10 minutes to know the value of RPS (Request Per Second), which TeaStore can handle. A Master node needs Worker nodes that connect to it before it can run load tests. Use the below mentioned command on the master locust window:
+```
+locust -f locustfile.py --master
+```
+`--master` Set Locust to run in distributed mode with this process as master.
+
+After running the above command, the master node is ready to communicate with the worker node. Now we need to attach the worker nodes to the master node. Use the below mentioned command on each worker node:
+```
+locust -f locustfile.py --worker --master-host=localhost
+```
+`--master-host=localhost` Host or IP address of locust master for distributed load testing. Only used when running with `--worker`. Defaults to 127.0.0.1.
+
+**Note:** - In the above command, we used the `--master-host=localhost` flag because we are running the master and worker nodes on the same Locust instance. If you want to run the Locust master and worker node on a different machine, then you need to specify the Locust master node IP in that case `--master-host=<IP of master locust master node>`.
+
+The service will open at port 8089. To view the locust web interface open `http://<Instance IP>:8089` in your local browser.
