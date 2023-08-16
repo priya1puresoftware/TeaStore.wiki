@@ -45,7 +45,7 @@ The TeaStore is a micro-service reference and test application to be used in ben
 
    Both variants by default expose the TeaStore WebUI on port `8080` allowing access to the WebUI under `<Instance_IP>:8080/tools.descartes.teastore.webui/`.
 
-![MicrosoftTeams-image](https://github.com/priya1puresoftware/TeaStore/assets/92863151/15798a2e-d534-4f16-a306-011ef4d1c6cf)
+![MicrosoftTeams-image](https://github.com/ossdev07/ARMFAAS/assets/40816837/699920b0-4667-4754-8555-0a363785e301)
 
 
 ## 2. Features 
@@ -64,15 +64,19 @@ The five services are as follows:
 
 This service provides the user interface, compiling and serving Java Server Pages (JSPs). All data, available categories, their products, product recommendations and images, are retrieved from the Image provider and Persistence service instances. The WebUI service performs preliminary validity checking on user inputs before passing the inputs to the Persistence service. The WebUI focuses purely on presentation and web front-end operations. However, the performance of the WebUI depends on the page that has to be rendered as each page contains at least one picture in different formats.
 
-![MicrosoftTeams-image](https://github.com/priya1puresoftware/TeaStore/assets/92863151/15798a2e-d534-4f16-a306-011ef4d1c6cf)
+![MicrosoftTeams-image](https://github.com/ossdev07/ARMFAAS/assets/40816837/699920b0-4667-4754-8555-0a363785e301)
 
 ### 2.2 Authentication
 
 This service is responsible for the verification of both the login and the session data of a user. The session data is validated using SHA-512 hashes. For login verification, the BCrypt algorithm is used. The session data includes information about the current shopping cart content, the user’s login status and old orders. Thus, the performance of the hashing for the session data depends on number of articles in the cart and number of old orders. Furthermore, as all session data is passed to the client, the Authentication itself manages to remain stateless and does not need additional information on startup.
 
+![auth](https://github.com/ossdev07/ARMFAAS/assets/40816837/2d14c93c-cf6d-428a-8d30-5fcccae47af3)
+
 ### 2.3 Recommender
 
 The Recommender service uses a rating algorithm to recommend products for the user to purchase. The recommendations are based on items other customers bought, on the products in a user’s current shopping cart, and on the product the user is viewing at the time. The initial Recommender instance usually uses the automatically generated data-set, as provided by the persistence service at initial startup, for training. Any additional Recommender instance queries existing Recommender service instances for their training data-set and uses only those purchases for training. This way, all Recommenders stay coherent, recommending identical products for the same input. In addition, using identical training input also ensures that different instances of the Recommender service exhibit the same performance characteristics, which is important for many benchmarking and modeling contexts. The Recommender service queries the Persistence service only once on startup.
+
+![rec](https://github.com/ossdev07/ARMFAAS/assets/40816837/92f1ed05-87db-49da-9919-b4d51aa3d353)
 
 ### 2.4 Persistence
 
